@@ -1,6 +1,11 @@
-import jwt from "jsonwebtoken";
+const jwt = require("jsonwebtoken");
 
-export const verifyToken = (req, res, next) => {
+/**
+ * Verifies the admin JWT sent as `Authorization: Bearer <token>`.
+ * Mounted on every write route so product management and password changes
+ * require a valid, unexpired admin session.
+ */
+const verifyToken = (req, res, next) => {
   const token = req.headers.authorization?.split(" ")[1];
 
   if (!token) {
@@ -12,6 +17,8 @@ export const verifyToken = (req, res, next) => {
     req.admin = decoded;
     next();
   } catch (err) {
-    return res.status(401).json({ message: "Invalid token" });
+    return res.status(401).json({ message: "Invalid or expired token" });
   }
 };
+
+module.exports = { verifyToken };
